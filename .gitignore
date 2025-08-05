@@ -1,0 +1,88 @@
+# --- Node ---
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json
+yarn.lock
+.pnpm-debug.log
+
+# --- Compiled output ---
+dist/
+build/
+.out/
+.next/
+.cache/
+.turbo/
+.temp/
+.tmp/
+.esbuild/
+.vercel/
+.vite/
+.storybook-out/
+
+# --- Environment variables ---
+.env
+.env.*.local
+.env.local
+
+# --- Logs ---
+*.log
+logs/
+*.pid
+*.seed
+*.pid.lock
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# --- OS / Filesystem ---
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# --- Coverage / Tests ---
+coverage/
+.nyc_output/
+test-results/
+jest-html-reporters-*.html
+
+# --- Prisma ---
+prisma/generated/
+prisma/migrations/*/README.md
+
+# --- VSCode / IDE ---
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.sublime-workspace
+*.sublime-project
+*.code-workspace
+
+# --- Git ---
+*.orig
+*.rej
+*.swp
+*.swo
+
+# --- Docker / CI ---
+.dockerignore
+.docker/
+docker-compose.override.yml
+*.tar
+
+# --- Misc ---
+*.tgz
+*.bak
+*.tmp
+*.old
+*.patch
+*.sw?
+
+# --- Linux crap ---
+*.~*
+*~
+
+# --- Windows crap ---
+*.lnk
