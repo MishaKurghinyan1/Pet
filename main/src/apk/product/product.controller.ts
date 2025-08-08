@@ -1,10 +1,12 @@
-import { Controller, Get, Param, Post } from '@nestjs/common';
+import { Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { ProductService } from './product.service';
 import { EventPattern, Payload } from '@nestjs/microservices';
 import { ProductDto } from './dto/product.dto';
 import { ProductUpdateDto } from './dto/update-product.dto';
 import { HttpService } from '@nestjs/axios';
-import { firstValueFrom } from 'rxjs';
+import { User } from '@prisma/client';
+import { PrismaService } from 'src/infra/prisma/prisma.service';
+import { lastValueFrom } from 'rxjs';
 
 @Controller('products')
 export class ProductController {
@@ -14,22 +16,31 @@ export class ProductController {
   ) {}
 
   @Get()
-  all() {
-    return this.productService.all();
+  async all(@Query('token') token: string) {
+    const user = await fetch('http://localhost:8001/api/auth/me', {
+      headers: { Authorization: `Bearer ${token}` },
+    }).then((res) => res.json());
+
+    return this.productService.allWithLikes(user.email);
   }
 
   @Post(':id/like')
-  async like(@Param('id') id: string) {
-    this.httpService
-      .post(`http://localhost:8000/api/products/${id}/like`, {})
-      .subscribe({
-        next: (response) => console.log('Liked successfully', response.data),
-        error: (err) => console.error('Error liking product', err),
-      });
-
-    return this.productService.like(+id);
+  async like(@Param('id') id: string, @Query('token') token: string) {
+    const user = await fetch('http://localhost:8001/api/auth/me', {
+      headers: { Authorization: `Bearer ${token}` },
+    }).then((res) => res.json());
+    try {
+      const response = await lastValueFrom(
+        this.httpService.post(
+          `http://localhost:8000/api/products/${id}/like?userEmail=${user.email}`,
+        ),
+      );
+      console.log('Liked successfully in other db', response.data);
+    } catch (error) {
+      console.error('Error liking product in other db', error);
+    }
+    return this.productService.like(+id, user as User);
   }
-
   @EventPattern('product_created')
   create(@Payload() body: ProductDto) {
     console.log('RabbitMQ message received: CREATE');

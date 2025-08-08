@@ -2,16 +2,28 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { MongooseModule } from '@nestjs/mongoose';
-import { ProductModule } from './product/product.module';
+import { ProductModule } from './apk/product/product.module';
 import { HttpModule } from '@nestjs/axios';
+import { AuthModule } from './apk/auth/auth.module';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 
 @Module({
   imports: [
-    MongooseModule.forRoot('mongodb://localhost:27017/nest_main', {
-      autoCreate: true,
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    MongooseModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: (configService: ConfigService) => ({
+        uri: configService.getOrThrow<string>('MONGODB_URI'),
+      }),
+
+      inject: [ConfigService],
+
     }),
     ProductModule,
     HttpModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],

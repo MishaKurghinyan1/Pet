@@ -33,6 +33,7 @@ describe('ProductService', () => {
       id: 0,
       title: 'Test',
       image: 'Test.jpg',
+      author: 'Test',
       likes: 10,
     });
     expect(created).toBeDefined();
@@ -47,6 +48,7 @@ describe('ProductService', () => {
       id: 0,
       title: 'Test',
       image: 'Test.jpg',
+      author: 'Test',
       likes: 10,
     });
     const prod = await service.getOne(created.id);
@@ -63,6 +65,7 @@ describe('ProductService', () => {
       id: 0,
       title: 'Test',
       image: 'Test.jpg',
+      author: 'Test',
       likes: 10,
     });
     const updated = await service.update(created.id, { title: 'Updated' });
@@ -73,9 +76,10 @@ describe('ProductService', () => {
       id: 0,
       title: 'Test',
       image: 'Test.jpg',
+      author: 'Test',
       likes: 10,
     });
     const deleted = await service.delete(created.id);
     expect(deleted).toBe(true);
-  })
+  });
 });

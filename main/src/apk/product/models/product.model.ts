@@ -1,11 +1,11 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
 
-export type ProductDocument = Product & Document; 
+export type ProductDocument = Product & Document;
 
-@Schema()
+@Schema({ timestamps: true })
 export class Product {
-  @Prop({type: Number, required: true, unique: true })
+  @Prop({ type: Number, required: true, unique: true })
   id: number;
 
   @Prop()
@@ -13,6 +13,9 @@ export class Product {
 
   @Prop()
   image: string;
+
+  @Prop()
+  author: string;
 
   @Prop({ default: 0 })
   likes: number;

@@ -7,6 +7,7 @@ import {
   Param,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import { ProductService } from './product.service';
 import { ClientProxy } from '@nestjs/microservices';
@@ -21,21 +22,23 @@ export class ProductController {
   ) {}
 
   @Get()
-  all() {
-    return this.productService.all();
-  }
+  async all(@Query('token') token: string): Promise<ProductDto[]> {
+    const user = await fetch('http://localhost:8001/api/auth/me', {
+      headers: { Authorization: `Bearer ${token}` },
+    }).then((res) => res.json());
 
+    return this.productService.allWithLikes(user.email);
+  }
   @Post()
   async create(@Body() body: ProductDto) {
     const product = await this.productService.create(body);
     this.client.emit('product_created', product);
-    return product; 
+    return product;
   }
 
   @Post(':id/like')
-  async like(@Param('id') id: string) {
-    console.log("like");
-    return await this.productService.like(+id);
+  async like(@Param('id') id: string, @Query('userEmail') userEmail: string) {
+    return await this.productService.like(+id, userEmail);
   }
 
   @Get(':id')
@@ -47,8 +50,8 @@ export class ProductController {
   async update(@Param('id') id: string, @Body() body: ProductUpdateDto) {
     const product = await this.productService.update(+id, body);
     const productGet = await this.productService.getOne(+id);
-    const {id:_, ...res} = productGet;
-    const resId = +id
+    const { id: _, ...res } = productGet;
+    const resId = +id;
     this.client.emit('product_updated', { id: resId, data: res });
     return product;
   }

@@ -1,7 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { Product } from 'src/product/entities/productr.entity';
-import { isDev } from '../utils';
+import { isDev } from 'src/utils/is.dev.util';
 
 export function typeORMConfig(config: ConfigService): TypeOrmModuleOptions {
   return {

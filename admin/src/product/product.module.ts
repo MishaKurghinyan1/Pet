@@ -4,19 +4,18 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Product } from './entities/productr.entity';
 import { ProductService } from './product.service';
 import { ClientsModule, Transport } from '@nestjs/microservices';
-
+import { RedisModule } from 'src/redis/redis.module';
 @Module({
   imports: [
+    RedisModule,
     TypeOrmModule.forFeature([Product]),
     ClientsModule.register([
       {
         name: 'PRODUCT_SERVICE',
         transport: Transport.RMQ,
         options: {
-          urls: [
-            'amqps://wyvhsvnp:Lv0rUFdxiPbVlirJdenrM_oi9_KKGITy@kebnekaise.lmq.cloudamqp.com/wyvhsvnp',
-          ],
-          queue: 'main_queue',
+          urls: ['amqp://guest:guest@localhost:5672'],
+          queue: 'main_queue', 
           queueOptions: {
             durable: false,
           },

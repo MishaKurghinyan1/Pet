@@ -1,12 +1,20 @@
 # --- Node ---
 node_modules/
+.pnp
+.pnp.*
+.yarn/
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-pnpm-debug.log*
+.pnpm-debug.log*
+
 package-lock.json
 yarn.lock
-.pnpm-debug.log
 
 # --- Compiled output ---
 dist/
@@ -40,6 +48,7 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 Thumbs.db
 ehthumbs.db
 desktop.ini
+*.lnk
 
 # --- Coverage / Tests ---
 coverage/
@@ -84,5 +93,18 @@ docker-compose.override.yml
 *.~*
 *~
 
-# --- Windows crap ---
-*.lnk
+# --- Next.js ---
+.next/
+out/
+
+# --- Production ---
+build/
+
+# --- Typescript ---
+*.tsbuildinfo
+
+# --- Next.js environment typings ---
+next-env.d.ts
+
+# --- Vercel ---
+.vercel

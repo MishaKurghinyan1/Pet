@@ -1,0 +1,29 @@
+
+generator client {
+  provider = "prisma-client-js"
+  name     = "psql"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      ROLE
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+enum ROLE {
+  User  @map("user")
+  Admin @map("admin")
+}

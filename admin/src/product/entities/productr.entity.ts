@@ -9,6 +9,9 @@ export class Product {
   title: string;
 
   @Column()
+  author: string;
+
+  @Column()
   image: string;
 
   @Column({default: 0})

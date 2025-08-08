@@ -1,4 +1,4 @@
-import { IsNumber, IsOptional, IsString, IsUrl, Min } from 'class-validator';
+import { IsNumber, IsOptional, IsString, Min } from 'class-validator';
 
 export class ProductUpdateDto {
   @IsOptional()
@@ -6,7 +6,7 @@ export class ProductUpdateDto {
   title?: string;
 
   @IsOptional()
-  @IsUrl()
+  @IsString()
   image?: string;
 
   @IsOptional()
