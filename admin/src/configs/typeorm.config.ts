@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
-import { Product } from 'src/product/entities/productr.entity';
+import { Products } from 'src/product/entities/productr.entity';
 import { isDev } from 'src/utils/is.dev.util';
 
 export function typeORMConfig(config: ConfigService): TypeOrmModuleOptions {
@@ -11,7 +11,7 @@ export function typeORMConfig(config: ConfigService): TypeOrmModuleOptions {
     username: config.get<string>('DB_USER'),
     password: config.get<string>('DB_PASS'),
     database: config.get<string>('DB_NAME'),
-    entities: [Product],
+    entities: [Products],
     synchronize: isDev(config),
   };
 }

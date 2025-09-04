@@ -1,14 +1,14 @@
 import { Module } from '@nestjs/common';
 import { ProductController } from './product.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Product } from './entities/productr.entity';
+import { Products } from './entities/productr.entity';
 import { ProductService } from './product.service';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { RedisModule } from 'src/redis/redis.module';
 @Module({
   imports: [
     RedisModule,
-    TypeOrmModule.forFeature([Product]),
+    TypeOrmModule.forFeature([Products]),
     ClientsModule.register([
       {
         name: 'PRODUCT_SERVICE',

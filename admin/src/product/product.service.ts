@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, Inject } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Product } from './entities/productr.entity';
+import { Products } from './entities/productr.entity';
 import { Repository } from 'typeorm';
 import { ProductDto } from './dto/create-product.dto';
 import { ProductUpdateDto } from './dto/update-product.dto';
@@ -9,8 +9,8 @@ import { Redis } from 'ioredis';
 @Injectable()
 export class ProductService {
   constructor(
-    @InjectRepository(Product)
-    private readonly productRepository: Repository<Product>,
+    @InjectRepository(Products)
+    private readonly productRepository: Repository<Products>,
     @Inject('REDIS') private readonly redisClient: Redis,
   ) {}
 
@@ -26,7 +26,7 @@ export class ProductService {
     }));
   }
 
-  async all(): Promise<Product[]> {
+  async all(): Promise<Products[]> {
     return await this.productRepository.find();
   }
 
@@ -73,11 +73,11 @@ export class ProductService {
     return { liked: !alreadyLiked };
   }
 
-  async create(body: ProductDto): Promise<Product> {
+  async create(body: ProductDto): Promise<Products> {
     return await this.productRepository.save(body);
   }
 
-  async getOne(id: number): Promise<Product> {
+  async getOne(id: number): Promise<Products> {
     const product = await this.productRepository.findOne({ where: { id } });
     if (!product) {
       throw new NotFoundException('Product not found');
@@ -85,7 +85,7 @@ export class ProductService {
     return product;
   }
 
-  async update(id: number, body: ProductUpdateDto): Promise<Product> {
+  async update(id: number, body: ProductUpdateDto): Promise<Products> {
     const product = await this.getOne(id);
     Object.assign(product, body);
     return await this.productRepository.save(product);

@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useState, FormEvent, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import styles from "../page.module.css";
 
 export default function LoginForm() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState<string | null>(null);
@@ -27,11 +29,11 @@ export default function LoginForm() {
 
       const data = await res.json();
 
-      if (res.ok && data.refreshToken) {
+      if (res.ok) {
         localStorage.setItem("refreshToken", data.refreshToken);
-        window.location.href = "/";
+        router.push("/");
       } else {
-        setStatus(res.statusText || "Ошибка входа");
+        setStatus(data.message || res.statusText || "Ошибка входа");
       }
     } catch (error) {
       console.error("Ошибка при запросе:", error);
@@ -70,15 +72,16 @@ export default function LoginForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                placeholder="••••••••"
+                placeholder="password"
               />
             </label>
           </div>
           <button type="submit" className={styles.primary}>
             Войти
           </button>
+          {status && <p style={{ marginTop: 10 }}>{status}</p>}
         </form>
-        {status && <p className={styles.status}>{status}</p>}
+
         <p style={{ marginTop: 20 }}>
           Нет аккаунта?{" "}
           <Link href="/register" style={{ color: "#0070f3" }}>

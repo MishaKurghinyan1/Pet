@@ -13,7 +13,7 @@ type Product = {
   author: string;
 };
 
-type Props = {
+type User = {
   user: {
     id: string;
     name: string;
@@ -22,7 +22,7 @@ type Props = {
   };
 };
 
-export default function ClientHome({ user }: Props) {
+export default function ClientHome({ user }: User) {
   const [search, setSearch] = useState("");
   const [token, setToken] = useState<string | null>(null);
   const [title, setTitle] = useState("");
@@ -47,7 +47,7 @@ export default function ClientHome({ user }: Props) {
 
         if (res.ok) {
           const data = await res.json();
-          setProducts(data); // data should include liked boolean per product
+          setProducts(data);
         } else {
           console.warn("Ошибка загрузки продуктов");
         }

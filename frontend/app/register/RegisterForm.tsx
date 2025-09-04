@@ -3,8 +3,10 @@
 import { useState, FormEvent } from "react";
 import styles from "../page.module.css";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function RegisterForm() {
+  const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -32,11 +34,7 @@ export default function RegisterForm() {
       });
 
       if (res.ok) {
-        setStatus("Регистрация прошла успешно! Можете войти.");
-        setName("");
-        setEmail("");
-        setPassword("");
-        setRole("User");
+        router.push("/");
       } else {
         const errorText = await res.text();
         setStatus("Ошибка: " + errorText);
@@ -88,7 +86,7 @@ export default function RegisterForm() {
                 className={styles.input}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="password"
                 required
               />
             </label>
