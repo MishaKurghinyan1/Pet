@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect, FormEvent } from "react";
+import { useState, useEffect, FormEvent, useContext } from "react";
 import Image from "next/image";
 import { CldImage } from "next-cloudinary";
 import styles from "./page.module.css";
+import { ApiContext } from "./ApiComponent/ApiProvider";
 
 type Product = {
   id: string;
@@ -23,8 +24,9 @@ type User = {
 };
 
 export default function ClientHome({ user }: User) {
+  const { apiFetch } = useContext(ApiContext);
+
   const [search, setSearch] = useState("");
-  const [token, setToken] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -33,128 +35,77 @@ export default function ClientHome({ user }: User) {
   const [showForm, setShowForm] = useState(false);
   const [showLikedOnly, setShowLikedOnly] = useState(false);
 
+  // Fetch products on load
   useEffect(() => {
-    if (!token) return;
-
     const fetchProducts = async () => {
       try {
-        const res = await fetch(`http://localhost:8000/api/products?token=${token}`, {
-          credentials: "include",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          setProducts(data);
-        } else {
-          console.warn("Ошибка загрузки продуктов");
-        }
+        const data = await apiFetch("http://localhost:8000/api/products");
+        setProducts(data);
       } catch (err) {
-        console.error("Ошибка сети:", err);
+        console.error("Ошибка загрузки продуктов:", err);
       }
     };
 
     fetchProducts();
-  }, [token]);
-
-  useEffect(() => {
-    const getAccessToken = async () => {
-      try {
-        const res = await fetch("http://localhost:8001/api/auth/refresh", {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            Authorization: `Bearer ${token ?? ""}`,
-          },
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          setToken(data.accessToken);
-        } else {
-          console.warn("Не удалось получить access token");
-        }
-      } catch (err) {
-        console.error("Ошибка получения access token", err);
-      }
-    };
-
-    getAccessToken();
-  }, []);
+  }, [apiFetch]);
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0] ?? null;
     setFile(selectedFile);
-    if (selectedFile) {
-      setPreview(URL.createObjectURL(selectedFile));
-    } else {
-      setPreview(null);
-    }
+    setPreview(selectedFile ? URL.createObjectURL(selectedFile) : null);
   };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!token) {
-      setStatus("Нет refresh token, авторизуйтесь");
-      return;
-    }
-
     if (!title || !file) {
       setStatus("Пожалуйста, заполните все поля");
       return;
     }
 
     setStatus("Загрузка изображения в облако...");
-
     try {
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", file!);
       formData.append("upload_preset", "my_images");
 
       const cloudRes = await fetch(
         `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`,
-        {
-          method: "POST",
-          body: formData,
-        }
+        { method: "POST", body: formData }
       );
 
-      if (!cloudRes.ok) {
-        throw new Error("Ошибка загрузки в облако");
+      // Читаем текст ответа сначала
+      const text = await cloudRes.text();
+      let cloudData;
+      try {
+        cloudData = text ? JSON.parse(text) : null;
+      } catch {
+        throw new Error("Невозможно распарсить ответ Cloudinary: " + text);
       }
 
-      const cloudData = await cloudRes.json();
-      const publicId = cloudData.public_id;
+      if (!cloudRes.ok || !cloudData?.public_id) {
+        throw new Error(
+          "Ошибка загрузки в облако: " +
+            (cloudData?.error?.message || cloudRes.statusText)
+        );
+      }
 
       setStatus("Сохраняем продукт...");
-
-      const res = await fetch("http://localhost:8000/api/products", {
+      const data = await apiFetch("http://localhost:8000/api/products", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title,
-          image: publicId,
+          image: cloudData.public_id,
           author: user.name,
         }),
       });
 
-      if (res.ok) {
-        const data = await res.json();
-        setProducts((prev) => [...prev, data]);
-        setStatus(`Успешно: ${data.title}`);
-        setTitle("");
-        setFile(null);
-        setPreview(null);
-        setShowForm(false);
-      } else {
-        const errText = await res.text();
-        setStatus("Ошибка сохранения продукта: " + errText);
-      }
+      setProducts((prev) => [...prev, data]);
+      setStatus(`Успешно: ${data.title}`);
+      setTitle("");
+      setFile(null);
+      setPreview(null);
+      setShowForm(false);
     } catch (error) {
       setStatus(
         "Ошибка: " +
@@ -181,32 +132,21 @@ export default function ClientHome({ user }: User) {
           }}
         />
       </center>
-      <div
-        style={{
-          padding: "20px 20px",
-          color: "white",
-          border: "none",
-          cursor: "pointer",
-          marginBottom: "20px",
-          textAlign: "center",
-        }}
-      >
+
+      <div style={{ textAlign: "center", marginBottom: "20px" }}>
         <button
-          onClick={async () =>
-            await fetch("http://localhost:8001/api/auth/logout", {
+          onClick={async () => {
+            await apiFetch("http://localhost:8001/api/auth/logout", {
               method: "POST",
-              credentials: "include",
-              headers: {
-                Authorization: `Bearer ${token}`,
-              },
-            }).then(() => (window.location.href = "/register"))
-          }
+            });
+            window.location.href = "/register";
+          }}
         >
           <span style={{ padding: "20px 20px" }}>Выйти</span>
         </button>
       </div>
 
-      {/* Кнопка переключения отображения */}
+      {/* Toggle Liked Products */}
       <div style={{ textAlign: "center", marginBottom: "20px" }}>
         <button
           onClick={() => setShowLikedOnly(!showLikedOnly)}
@@ -252,7 +192,6 @@ export default function ClientHome({ user }: User) {
                 <br />
                 <input
                   className={styles.input}
-                  name="image"
                   type="file"
                   accept="image/*"
                   onChange={handleFile}
@@ -260,6 +199,7 @@ export default function ClientHome({ user }: User) {
                 />
               </label>
             </div>
+
             {preview && (
               <div className={styles.preview}>
                 <p>Предпросмотр:</p>
@@ -272,6 +212,7 @@ export default function ClientHome({ user }: User) {
                 />
               </div>
             )}
+
             <button type="submit" className={styles.primary}>
               Отправить
             </button>
@@ -290,19 +231,15 @@ export default function ClientHome({ user }: User) {
             <ul style={{ listStyle: "none", padding: 0 }}>
               {products
                 .filter((p) => {
-                  if (showLikedOnly && !p.liked) {
-                    return false;
-                  }
-                  if (search.startsWith("@A: ")) {
+                  if (showLikedOnly && !p.liked) return false;
+                  if (search.startsWith("@A: "))
                     return p.author
                       .toLowerCase()
                       .includes(search.slice(4).toLowerCase());
-                  }
                   return p.title.toLowerCase().includes(search.toLowerCase());
                 })
                 .map((p) => (
                   <li
-                    className="relative"
                     key={p.id}
                     style={{
                       display: "flex",
@@ -327,25 +264,18 @@ export default function ClientHome({ user }: User) {
                         height={100}
                       />
                     )}
+
                     <h4>Автор: {p.author}</h4>
                     <br />
                     <span style={{ fontWeight: "bold" }}>{p.title}</span>
+
                     <button
                       onClick={async () => {
-                        if (!token) return;
-                        const res = await fetch(
-                          `http://localhost:8001/api/products/${p.id}/like?token=${token}`,
-                          {
-                            method: "POST",
-                            credentials: "include",
-                            headers: {
-                              Authorization: `Bearer ${token}`,
-                            },
-                          }
-                        );
-
-                        if (res.ok) {
-                          const result = await res.json();
+                        try {
+                          const result = await apiFetch(
+                            `http://localhost:8000/api/products/${p.id}/like`,
+                            { method: "POST" }
+                          );
                           setProducts((currentProducts) =>
                             currentProducts.map((product) =>
                               product.id === p.id
@@ -353,8 +283,8 @@ export default function ClientHome({ user }: User) {
                                 : product
                             )
                           );
-                        } else {
-                          console.error("Failed to like:", await res.text());
+                        } catch (err) {
+                          console.error("Failed to like:", err);
                         }
                       }}
                       style={{
