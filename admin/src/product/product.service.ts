@@ -60,13 +60,9 @@ export class ProductService {
         likedBy: userEmail,
         likedAt: new Date().toISOString(),
       };
-
-      await this.redisClient.call(
-        'JSON.SET',
-        `likes:history:${userEmail}:${productIdStr}`,
-        '$',
-        JSON.stringify(likeData),
-      );
+      
+      const redisKeyJson = `likes:history:${userEmail}:${productIdStr}`;
+      await this.redisClient.set(redisKeyJson, JSON.stringify(likeData));
     }
 
     await this.productRepository.save(product);

@@ -1,4 +1,11 @@
-import { Controller, Get, Param, Post, Query } from '@nestjs/common';
+import {
+  BadRequestException,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ProductService } from './product.service';
 import { EventPattern, Payload } from '@nestjs/microservices';
 import { ProductDto } from './dto/product.dto';
@@ -38,6 +45,9 @@ export class ProductController {
       console.log('Liked successfully in other db', response.data);
     } catch (error) {
       console.error('Error liking product in other db', error);
+    }
+    if (!user?.email) {
+      throw new BadRequestException('User email not found. Check your token.');
     }
     return this.productService.like(+id, user as User);
   }
